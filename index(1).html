@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SneakHub | Sneakers & Style</title>
+<style>
+:root{--bg:#090910;--panel:#131320;--panel2:#1a1a2a;--purple:#792cff;--purple2:#a36bff;--text:#f6f3ff;--muted:#aaa6bf;--line:#2b2940;--green:#23d18b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090910ee;backdrop-filter:blur(10px);z-index:5}
+.logo{font-size:25px;font-weight:900}.logo span{color:var(--purple2)}nav{display:flex;gap:18px;align-items:center}button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;color:white;background:var(--purple)}button:hover{filter:brightness(1.15)}.ghost{background:var(--panel2);border:1px solid var(--line)}.wrap{max-width:1200px;margin:auto;padding:28px 20px}
+.hero{padding:55px 35px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 85% 50%,#5720a8 0,#171023 35%,#0d0d16 72%);min-height:260px;display:flex;align-items:center}
+.hero h1{font-size:clamp(32px,5vw,58px);margin:0 0 12px}.hero h1 span{color:var(--purple2)}.hero p{color:#d1cbe1;font-size:18px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:32px 0 18px}.sectionhead h2{margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.product{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.product img{width:100%;height:180px;object-fit:cover;background:#202033}.product .info{padding:16px}.product h3{margin:0 0 8px}.muted{color:var(--muted);font-size:14px}.price{font-size:21px;font-weight:800;margin:12px 0}.stock{color:var(--green);font-size:13px}.sold{color:#ff7373}
+#admin{display:none;margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}#admin.show{display:block}.adminlayout{display:grid;grid-template-columns: minmax(260px,1fr) minmax(300px,1.4fr);gap:22px}
+form{display:grid;gap:10px}label{font-size:13px;color:var(--muted)}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0d0d17;color:white}textarea{min-height:75px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.listitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}.listitem small{display:block;color:var(--muted)}.actions{display:flex;gap:6px}.actions button{padding:8px 10px}.danger{background:#d93454}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:700px){header{padding:14px;flex-wrap:wrap;gap:12px}.adminlayout{grid-template-columns:1fr}.hero{padding:35px 22px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">Sneak<span>Hub</span></div><nav><a href="#produse" style="color:white;text-decoration:none">Produse</a><button class="ghost" onclick="toggleAdmin()">Admin / Editează</button></nav></header>
+<main class="wrap">
+<section class="hero"><div><h1>Sneakers. Style. <span>Vibe.</span></h1><p>Descoperă produsele tale preferate într-un singur loc.</p><button onclick="document.querySelector('#produse').scrollIntoView({behavior:'smooth'})">Vezi produsele ↓</button></div></section>
+<div class="sectionhead" id="produse"><h2>Produse recomandate</h2><span class="muted" id="count"></span></div>
+<div class="grid" id="productGrid"></div>
+<section id="admin"><div class="sectionhead"><h2>Panou administrator</h2><button class="ghost" onclick="toggleAdmin()">Închide</button></div>
+<div class="adminlayout"><div><h3 id="formTitle">Adaugă produs</h3><form id="productForm">
+<input type="hidden" id="editId"><label>Nume produs *</label><input id="name" required placeholder="Ex: Sneaker Urban X">
+<div class="row"><div><label>Preț (lei) *</label><input id="price" type="number" min="0" step="0.01" required placeholder="299"></div><div><label>Stoc *</label><input id="stock" type="number" min="0" step="1" required placeholder="20"></div></div>
+<label>URL imagine (sau link foto)</label><input id="image" type="url" placeholder="https://...">
+<label>Categorie</label><select id="category"><option>Sneakers</option><option>Haine</option><option>Accesorii</option><option>Altele</option></select>
+<label>Descriere</label><textarea id="description" placeholder="Descrierea produsului..."></textarea>
+<div class="row"><button type="submit" id="saveBtn">Publică produsul</button><button type="button" class="ghost" onclick="resetForm()">Anulează</button></div>
+</form><p class="notice">Demo de magazin: produsele se salvează în acest browser. Pentru publicare online, conturi securizate, comenzi și plăți reale va trebui conectat la un server/backend.</p></div>
+<div><h3>Produsele tale</h3><div id="adminList"></div></div></div></section>
+</main><footer>SneakHub · Magazin demo personalizabil</footer>
+<script>
+const starter=[
+{id:1,name:"Sneaker Urban White",price:299,stock:14,category:"Sneakers",description:"Design curat, confort pentru fiecare zi.",image:""},
+{id:2,name:"Street Runner Purple",price:349,stock:8,category:"Sneakers",description:"Un look îndrăzneț pentru stilul tău.",image:""},
+{id:3,name:"Classic High Black",price:319,stock:5,category:"Sneakers",description:"Stil clasic cu o notă modernă.",image:""}
+];
+let products=JSON.parse(localStorage.getItem("sneakhub_products")||"null")||starter;
+function save(){localStorage.setItem("sneakhub_products",JSON.stringify(products));render()}
+function render(){
+document.getElementById("count").textContent=products.length+" produse";
+document.getElementById("productGrid").innerHTML=products.map(p=>`<article class="product"><img src="${safe(p.image)||'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80'}" alt="${safe(p.name)}" onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80'"><div class="info"><h3>${safe(p.name)}</h3><div class="muted">${safe(p.category)} · ${safe(p.description)}</div><div class="price">${Number(p.price).toFixed(2)} Lei</div><div class="${p.stock>0?'stock':'sold'}">${p.stock>0?'În stoc: '+p.stock:'Stoc epuizat'}</div></div></article>`).join("");
+document.getElementById("adminList").innerHTML=products.map(p=>`<div class="listitem"><div><b>${safe(p.name)}</b><small>${p.price} lei · Stoc: ${p.stock}</small></div><div class="actions"><button onclick="editProduct(${p.id})">✎</button><button class="danger" onclick="deleteProduct(${p.id})">×</button></div>`).join("")||'<p class="muted">Nu ai produse încă.</p>';
+}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleAdmin(){document.getElementById("admin").classList.toggle("show")}
+function resetForm(){document.getElementById("productForm").reset();document.getElementById("editId").value="";document.getElementById("formTitle").textContent="Adaugă produs";document.getElementById("saveBtn").textContent="Publică produsul"}
+function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;for(let k of ["name","price","stock","image","category","description"])document.getElementById(k).value=p[k]??"";document.getElementById("editId").value=id;document.getElementById("formTitle").textContent="Editează produs";document.getElementById("saveBtn").textContent="Salvează modificările";document.getElementById("admin").classList.add("show");document.getElementById("admin").scrollIntoView({behavior:"smooth"})}
+function deleteProduct(id){if(confirm("Ștergi produsul?")){products=products.filter(p=>p.id!==id);save()}}
+document.getElementById("productForm").addEventListener("submit",e=>{e.preventDefault();let id=Number(document.getElementById("editId").value)||Date.now();let p={id,name:document.getElementById("name").value.trim(),price:Number(document.getElementById("price").value),stock:Number(document.getElementById("stock").value),image:document.getElementById("image").value.trim(),category:document.getElementById("category").value,description:document.getElementById("description").value.trim()};let i=products.findIndex(x=>x.id===id);if(i>=0)products[i]=p;else products.unshift(p);save();resetForm();alert("Produs salvat!")});
+render();
+</script></body></html>
